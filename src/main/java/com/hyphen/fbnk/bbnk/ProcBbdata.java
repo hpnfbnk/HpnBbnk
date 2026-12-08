@@ -437,7 +437,10 @@ public class ProcBbdata {
 				pst_c02.setString( 1, data_rec.getCardNo());		//FINPRODUCT_NO
 				pst_c02.setString( 2, getKftcCrdsCd(data_rec.getCardIni()));		//BANK_CD
 				pst_c02.setString( 3, data_rec.getApprDate().replace("/", ""));	//TRAN_DT
-				pst_c02.setString( 4, data_rec.getPurchTime());	//TRAN_TM
+				//해외사용(Abroad=B)이고 원승인시간(purchtime)이 없는경우 00:00:00 입력
+				if(data_rec.getAbroad().equals("B") && data_rec.getPurchTime().trim().equals(""))	pst_c02.setString( 4, "00:00:00");
+				else pst_c02.setString( 4, data_rec.getPurchTime());	//TRAN_TM
+
 				pst_c02.setString( 5, data_rec.getSEQ_NO());		//NO_SQ
 				pst_c02.setString( 6, "0000000");				//COMPANY_CD
 				pst_c02.setDouble( 7, data_rec.getPurchTot());	//TRAN_AMT
