@@ -219,14 +219,14 @@ public class ProcBbdata {
 		db_con = Connect2DB(db_driver, db_url, db_user, db_pass);
 		if(db_con == null)	return false;
 
-		if(db_type.equals(Define.DBTP_DZN.getCode())){
+		if(db_type.equals(Define.DBTP_DZN.getCode())||db_type.equals(Define.DBTP_DZN2.getCode())){
 			switch (info_cd) {
 				case "C01":
-					if (!Approval2DbDzn(file_path, db_con, ext_val_1)) result = false;
+					if (!Approval2DbDzn(file_path, db_con, ext_val_1, db_type)) result = false;
 					if(log.isTraceEnabled())	PrintDznState(db_con, ext_val_1);
 					break;
 				case "C02":
-					if (!Acquire2DbDzn(file_path, db_con, ext_val_1)) result = false;
+					if (!Acquire2DbDzn(file_path, db_con, ext_val_1, db_type)) result = false;
 					if(log.isTraceEnabled())	PrintDznState(db_con, ext_val_1);
 					break;
 				default:
@@ -279,7 +279,7 @@ public class ProcBbdata {
 		}
 	}
 
-	private boolean Approval2DbDzn(String file_path, Connection db_con, String tmp_tblnm) {
+	private boolean Approval2DbDzn(String file_path, Connection db_con, String tmp_tblnm, String db_type) {
 		boolean result = true;
 		boolean commit_flag = true;
 		PreparedStatement pst_c01 = null;
@@ -316,7 +316,7 @@ public class ProcBbdata {
 				//해외사용여부(Abroad) 값이 국내(A)인 경우만 처리
 				if(!data_rec.getAbroad().equals("A"))	continue;
 
-				log.trace("[Approval2DbDzn]("+i_cnt+") company_id:"+data_rec.getCompany_id()+", send_dt:"+data_rec.getSend_dt().trim()+
+				log.trace("[Approval2DbDzn]("+db_type+")("+i_cnt+") company_id:"+data_rec.getCompany_id()+", send_dt:"+data_rec.getSend_dt().trim()+
 						", seq_no:"+data_rec.getSeq_no()+", ApprNo:"+data_rec.getApprNo()+", MerchName:"+data_rec.getMerchName()+
 						", Abroad:"+data_rec.getAbroad()+", ApClass:"+data_rec.getApClass());
 
@@ -393,7 +393,7 @@ public class ProcBbdata {
 		return result;
 	}
 
-	private boolean Acquire2DbDzn(String file_path, Connection db_con, String tmp_tblnm) {
+	private boolean Acquire2DbDzn(String file_path, Connection db_con, String tmp_tblnm, String db_type) {
 		boolean result = true;
 		boolean commit_flag = true;
 		PreparedStatement pst_c02 = null;
@@ -427,10 +427,12 @@ public class ProcBbdata {
 					commit_flag = false;
 					break;
 				}
-				//해외사용여부(Abroad) 값이 해외(B)이거나, 해외사용여부(Abroad) 값이 국내(A)이고 매입취소(B)인 건만 처리
-				if(!(data_rec.getAbroad().equals("B")||(data_rec.getAbroad().equals("A")&&data_rec.getApClass().equals("B"))))	continue;
+				//db_type:DZN 일때는 해외사용여부(Abroad) 값이 해외(B)이거나, 해외사용여부(Abroad) 값이 국내(A)이고 매입취소(B)인 건만 처리
+				if(db_type.equals(Define.DBTP_DZN.getCode()) && !(data_rec.getAbroad().equals("B")||(data_rec.getAbroad().equals("A")&&data_rec.getApClass().equals("B"))))	continue;
+				//db_type:DZN2 일때는 해외사용여부(Abroad) 값이 해외(B)이거나, 해외사용여부(Abroad) 값이 국내(A)이고 매입취소(B)이거나, 무승인매입(NoneApprYN=B)인 건만 처리.
+				else if(db_type.equals(Define.DBTP_DZN2.getCode()) && !(data_rec.getAbroad().equals("B")||(data_rec.getAbroad().equals("A")&&data_rec.getApClass().equals("B"))||data_rec.getNoneApprYN().equals("B")))	continue;
 
-				log.trace("[Acquire2DbDzn]("+i_cnt+") company_id:"+data_rec.getCOMPANY_ID()+", send_dt:"+data_rec.getSEND_DT().trim()+
+				log.trace("[Acquire2DbDzn]("+db_type+")("+i_cnt+") company_id:"+data_rec.getCOMPANY_ID()+", send_dt:"+data_rec.getSEND_DT().trim()+
 						", seq_no:"+data_rec.getSEQ_NO()+", ApprNo:"+data_rec.getApprNo()+", MerchName:"+data_rec.getMerchName()+
 						", Abroad:"+data_rec.getAbroad()+", ApClass:"+data_rec.getApClass());
 

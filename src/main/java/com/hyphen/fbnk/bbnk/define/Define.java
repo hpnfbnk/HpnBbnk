@@ -14,6 +14,7 @@ public enum Define {
     TARGETCD_ALL        ("9999", 0, (byte)0x00),
     EXP_ZIP             (".gz", 0, (byte)0x00),
     DBTP_DZN            ("DZN", 0, (byte)0x00),
+    DBTP_DZN2           ("DZN2", 0, (byte)0x00),
     C_STX               ("", 0, (byte)0x02),
     C_ETX               ("", 0, (byte)0x03);
 
